@@ -8,6 +8,7 @@ import {
   CONTACT_FREQUENCIES,
   type ContactFrequency,
 } from "@/lib/fellow-impact-questions";
+import { cohortScopePlugin } from "@/lib/cohort-plugin";
 
 export interface IFellowImpactReport extends Document {
   mentor: Types.ObjectId;
@@ -60,6 +61,8 @@ export interface IFellowImpactReport extends Document {
 
   status: "draft" | "submitted";
   submittedAt?: Date;
+  /** Cohort this record belongs to (stamped by the cohort plugin). */
+  cohort?: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -125,6 +128,8 @@ const FellowImpactReportSchema = new Schema<IFellowImpactReport>(
 
 // One end-of-programme impact report per fellow.
 FellowImpactReportSchema.index({ fellow: 1 }, { unique: true });
+
+FellowImpactReportSchema.plugin(cohortScopePlugin, { modelName: "FellowImpactReport" });
 
 export const FellowImpactReport: Model<IFellowImpactReport> =
   models.FellowImpactReport ||

@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { WeeklyReport } from "@/models/WeeklyReport";
 import { MentorMonthlyReport } from "@/models/MentorMonthlyReport";
+import { FellowImpactReport } from "@/models/FellowImpactReport";
 
 function escapeRegex(s: string): string {
     return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -18,10 +19,10 @@ export async function cascadeFellowRename(
     mentorId: Types.ObjectId,
     oldName: string,
     newName: string
-): Promise<{ weeklyReports: number; monthlyReports: number }> {
+): Promise<{ weeklyReports: number; monthlyReports: number; impactReports: number }> {
     const from = oldName.trim();
     const to = newName.trim();
-    if (!from || !to || from === to) return { weeklyReports: 0, monthlyReports: 0 };
+    if (!from || !to || from === to) return { weeklyReports: 0, monthlyReports: 0, impactReports: 0 };
 
     // Same tolerance the session lookups use: case-insensitive, any whitespace run.
     const tokens = from.split(/\s+/).map(escapeRegex);
@@ -39,5 +40,15 @@ export async function cascadeFellowRename(
         { timestamps: false }
     );
 
-    return { weeklyReports: weekly.modifiedCount, monthlyReports: monthly.modifiedCount };
+    const impact = await FellowImpactReport.updateMany(
+        { fellow: fellowId, fellowName: { $ne: to } },
+        { $set: { fellowName: to } },
+        { timestamps: false }
+    );
+
+    return {
+        weeklyReports: weekly.modifiedCount,
+        monthlyReports: monthly.modifiedCount,
+        impactReports: impact.modifiedCount,
+    };
 }
