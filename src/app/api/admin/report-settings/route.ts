@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS = {
   blockWeeklyReportEdits: { mentor: false, coordinator: false },
   blockMonthlyReportEdits: { mentor: false, coordinator: false },
   blockZonalAuditEdits: false,
+  blockImpactReportEdits: false,
   reportSeason: DEFAULT_REPORT_SEASON,
 };
 
@@ -38,6 +39,7 @@ export async function PATCH(request: NextRequest) {
     blockWeeklyReportEdits?: { mentor?: boolean; coordinator?: boolean };
     blockMonthlyReportEdits?: { mentor?: boolean; coordinator?: boolean };
     blockZonalAuditEdits?: boolean;
+    blockImpactReportEdits?: boolean;
     reportSeason?: ReportSeason;
   }>(request);
   if (!body) return jsonError("Invalid body");
@@ -59,6 +61,9 @@ export async function PATCH(request: NextRequest) {
   }
   if (body.blockZonalAuditEdits !== undefined) {
     update["blockZonalAuditEdits"] = body.blockZonalAuditEdits;
+  }
+  if (body.blockImpactReportEdits !== undefined) {
+    update["blockImpactReportEdits"] = body.blockImpactReportEdits;
   }
   if (body.reportSeason !== undefined) {
     if (!isReportSeason(body.reportSeason)) return jsonError("Invalid report season");

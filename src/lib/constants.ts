@@ -133,6 +133,7 @@ export const ALLOWED_UPLOAD_TYPES = [
 export const ReportHistoryReportType = {
   WEEKLY_REPORT: "WeeklyReport",
   MENTOR_MONTHLY_REPORT: "MentorMonthlyReport",
+  FELLOW_IMPACT_REPORT: "FellowImpactReport",
 } as const;
 export type ReportHistoryReportType = (typeof ReportHistoryReportType)[keyof typeof ReportHistoryReportType];
 

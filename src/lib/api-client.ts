@@ -285,6 +285,32 @@ export const api = {
       },
     },
 
+    fellowImpact: {
+      list: (params?: URLSearchParams | Record<string, string>) =>
+        request<FellowImpactReportListResponse>(`/api/reports/fellow-impact?${new URLSearchParams(params).toString()}`),
+      get: (id: string) =>
+        request<FellowImpactReport>(`/api/reports/fellow-impact/${id}`, { cache: "no-store" }),
+      create: (data: CreateFellowImpactReportInput) =>
+        request<FellowImpactReport>("/api/reports/fellow-impact", {
+          method: "POST",
+          body: JSON.stringify(data),
+        }),
+      update: (id: string, data: Partial<CreateFellowImpactReportInput>) =>
+        request<FellowImpactReport>(`/api/reports/fellow-impact/${id}`, {
+          method: "PATCH",
+          body: JSON.stringify(data),
+        }),
+      delete: (id: string) =>
+        request<{ success: boolean }>(`/api/reports/fellow-impact/${id}`, { method: "DELETE" }),
+      history: (id: string) =>
+        request<ReportHistoryEntry[]>(`/api/reports/fellow-impact/${id}/history`),
+      prefill: (fellowId: string) =>
+        request<FellowImpactPrefill>(
+          `/api/reports/fellow-impact/prefill?fellowId=${encodeURIComponent(fellowId)}`,
+          { cache: "no-store" },
+        ),
+    },
+
     zonalAudits: {
       list: (params?: URLSearchParams | Record<string, string>) =>
         request<PaginatedResponse<SavedZonalAudit>>(`/api/reports/zonal-audits?${new URLSearchParams(params).toString()}`),
@@ -1173,10 +1199,114 @@ export interface EditLockConfig {
   coordinator: boolean;
 }
 
+export interface FellowImpactReport {
+  _id: string;
+  mentor: { _id: string; states?: string[]; authId?: { name: string; email: string } };
+  fellow: { _id: string; name: string; lga: string; qualification?: string };
+  mentorName: string;
+  mentorLocation: string;
+  state: string;
+  zone: string;
+  numberOfFellows: number;
+  recordedSessionsCount: number;
+  fellowName: string;
+  fellowLGA: string;
+  fellowQualification?: string;
+  contactFrequency: string;
+
+  mscChange: string;
+  mscStory: string;
+  mscSignificance: string;
+  mscBefore: string;
+  mscAfter: string;
+  mscInvolved: string;
+  mscProjectEffect: string;
+  mscImprovementsNeeded: string;
+  mscChallenges: string;
+
+  individualGrowth: string;
+  individualSkillsStory: string;
+  individualRoleTransformation: string;
+
+  orgChange: string;
+  orgInnovation: string;
+  orgCollaboration: string;
+  orgFieldProblemSolving: string;
+
+  societalChange: string;
+  societalAdvocacyResources: string;
+  societalHealthPractices: string;
+  societalBroaderSupport: string;
+
+  closingAdditionalExperience: string;
+  closingQuestionsForTeam: string;
+
+  status: "draft" | "submitted";
+  submittedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  canEdit?: boolean;
+  canDelete?: boolean;
+}
+
+export interface FellowImpactReportListResponse extends PaginatedResponse<FellowImpactReport> {
+  pagination: PaginatedResponse<FellowImpactReport>["pagination"] & {
+    unit?: "reports" | "mentors";
+  };
+  totalReports?: number;
+  mentorFellowCounts?: Record<string, number>;
+}
+
+export interface CreateFellowImpactReportInput {
+  fellow: string;
+  contactFrequency?: string;
+  mscChange?: string;
+  mscStory?: string;
+  mscSignificance?: string;
+  mscBefore?: string;
+  mscAfter?: string;
+  mscInvolved?: string;
+  mscProjectEffect?: string;
+  mscImprovementsNeeded?: string;
+  mscChallenges?: string;
+  individualGrowth?: string;
+  individualSkillsStory?: string;
+  individualRoleTransformation?: string;
+  orgChange?: string;
+  orgInnovation?: string;
+  orgCollaboration?: string;
+  orgFieldProblemSolving?: string;
+  societalChange?: string;
+  societalAdvocacyResources?: string;
+  societalHealthPractices?: string;
+  societalBroaderSupport?: string;
+  closingAdditionalExperience?: string;
+  closingQuestionsForTeam?: string;
+  status?: "draft" | "submitted";
+}
+
+export interface FellowImpactPrefill {
+  mentorName: string;
+  mentorLocation: string;
+  state: string;
+  zone: string;
+  numberOfFellows: number;
+  recordedSessionsCount: number;
+  fellow: { _id: string; name: string; lga: string; qualification?: string };
+  availability: {
+    exists: boolean;
+    existingReportId: string | null;
+    existingIsMine: boolean;
+    existingIsDraft: boolean;
+    duplicateReason: string | null;
+  };
+}
+
 export interface ReportSettings {
   blockWeeklyReportEdits: EditLockConfig;
   blockMonthlyReportEdits: EditLockConfig;
   blockZonalAuditEdits: boolean;
+  blockImpactReportEdits: boolean;
   /** Season stamped onto reports created from now on ("regular" | "capstone"). */
   reportSeason: ReportSeason;
 }

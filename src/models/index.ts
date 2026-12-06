@@ -14,6 +14,7 @@ export { Booking, type IBooking } from "./Booking";
 export { Notification, type INotification } from "./Notification";
 export { MonthlyReport, type IMonthlyReport } from "./MonthlyReport";
 export { MentorMonthlyReport, type IMentorMonthlyReport } from "./MentorMonthlyReport";
+export { FellowImpactReport, type IFellowImpactReport } from "./FellowImpactReport";
 export { DeskOfficer, type IDeskOfficer } from "./DeskOfficer";
 export { MEOfficer, type IMEOfficer } from "./MEOfficer";
 export { TeamResearchLead, type ITeamResearchLead } from "./TeamResearchLead";

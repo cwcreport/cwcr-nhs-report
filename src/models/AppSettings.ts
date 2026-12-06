@@ -13,6 +13,7 @@ export interface IAppSettings extends Document {
   blockWeeklyReportEdits: IEditLockConfig;
   blockMonthlyReportEdits: IEditLockConfig;
   blockZonalAuditEdits: boolean;
+  blockImpactReportEdits: boolean;
   /** Season stamped onto newly created weekly / fellow monthly reports. */
   reportSeason: ReportSeason;
   updatedAt: Date;
@@ -32,6 +33,7 @@ const AppSettingsSchema = new Schema<IAppSettings>(
     blockWeeklyReportEdits: { type: EditLockConfigSchema, default: () => ({ mentor: false, coordinator: false }) },
     blockMonthlyReportEdits: { type: EditLockConfigSchema, default: () => ({ mentor: false, coordinator: false }) },
     blockZonalAuditEdits: { type: Boolean, default: false },
+    blockImpactReportEdits: { type: Boolean, default: false },
     reportSeason: { type: String, enum: [...REPORT_SEASONS], default: DEFAULT_REPORT_SEASON },
   },
   { timestamps: true },

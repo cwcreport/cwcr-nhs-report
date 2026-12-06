@@ -14,7 +14,7 @@ import { ActionMenu, type ActionMenuItem } from "@/components/ui/ActionMenu";
 import { UserRole } from "@/lib/constants";
 import { api, type Fellow } from "@/lib/api-client";
 import { mentorLgaSelectOptions } from "@/lib/lga-options";
-import { Plus, UserMinus, FileDown, Trash2, FileUp, ChevronLeft, ChevronRight, Search, Pencil, Mail, CalendarClock } from "lucide-react";
+import { Plus, UserMinus, FileDown, Trash2, FileUp, ChevronLeft, ChevronRight, Search, Pencil, Mail, CalendarClock, Sparkles } from "lucide-react";
 import { exportToCSV } from "@/lib/export";
 
 /* ─── Add Fellow Modal ──────────────────── */
@@ -431,6 +431,7 @@ export default function FellowsPage() {
                 hint: f.inviteStatus === "active" ? "Account is already active" : undefined,
             },
             { label: "Sessions", icon: <CalendarClock />, href: `/fellows/${f._id}/sessions` },
+            { label: "Impact Report", icon: <Sparkles className="text-orange-600" />, href: `/reports/fellow-impact/new?fellowId=${f._id}` },
             documents,
             remove,
         ];

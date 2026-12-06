@@ -19,6 +19,7 @@ import {
   CalendarClock,
   CalendarPlus,
   CalendarCheck,
+  Sparkles,
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import { APP_NAME, APP_LOGO_URL, UserRole } from "@/lib/constants";
@@ -88,6 +89,13 @@ const NAV_ITEMS = [
     href: "/reports/fellow-monthly",
     icon: FileText,
     description: "View and submit monthly progress evaluations for fellows",
+    roles: [UserRole.ADMIN, UserRole.MENTOR, UserRole.COORDINATOR, UserRole.ZONAL_DESK_OFFICER, UserRole.ME_OFFICER, UserRole.TEAM_RESEARCH_LEAD],
+  },
+  {
+    label: "Fellow Impact Report",
+    href: "/reports/fellow-impact",
+    icon: Sparkles,
+    description: "Submit and review end-of-programme Most Significant Change impact reports for fellows",
     roles: [UserRole.ADMIN, UserRole.MENTOR, UserRole.COORDINATOR, UserRole.ZONAL_DESK_OFFICER, UserRole.ME_OFFICER, UserRole.TEAM_RESEARCH_LEAD],
   },
   {

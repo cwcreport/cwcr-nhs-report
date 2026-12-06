@@ -20,6 +20,7 @@ const DEFAULT_SETTINGS: ReportSettings = {
   blockWeeklyReportEdits: { mentor: false, coordinator: false },
   blockMonthlyReportEdits: { mentor: false, coordinator: false },
   blockZonalAuditEdits: false,
+  blockImpactReportEdits: false,
   reportSeason: DEFAULT_REPORT_SEASON,
 };
 
@@ -29,6 +30,7 @@ function mergeSettings(data: Partial<ReportSettings>, fallback: ReportSettings):
     blockWeeklyReportEdits: data.blockWeeklyReportEdits ?? fallback.blockWeeklyReportEdits,
     blockMonthlyReportEdits: data.blockMonthlyReportEdits ?? fallback.blockMonthlyReportEdits,
     blockZonalAuditEdits: data.blockZonalAuditEdits ?? fallback.blockZonalAuditEdits,
+    blockImpactReportEdits: data.blockImpactReportEdits ?? fallback.blockImpactReportEdits,
     reportSeason: normalizeReportSeason(data.reportSeason ?? fallback.reportSeason),
   };
 }
@@ -146,6 +148,25 @@ export default function ReportSettingsPage() {
     setError("");
     try {
       const updated = await api.admin.updateReportSettings({ blockZonalAuditEdits: value });
+      setSettings(mergeSettings(updated, optimistic));
+    } catch (err) {
+      setError((err as Error).message ?? "Failed to save setting");
+      setSettings(settings);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleImpactReportToggle = async (value: boolean) => {
+    const optimistic: ReportSettings = {
+      ...settings,
+      blockImpactReportEdits: value,
+    };
+    setSettings(optimistic);
+    setSaving(true);
+    setError("");
+    try {
+      const updated = await api.admin.updateReportSettings({ blockImpactReportEdits: value });
       setSettings(mergeSettings(updated, optimistic));
     } catch (err) {
       setError((err as Error).message ?? "Failed to save setting");
@@ -359,6 +380,38 @@ export default function ReportSettingsPage() {
                 checked={settings.blockZonalAuditEdits}
                 disabled={saving}
                 onChange={handleZonalAuditToggle}
+              />
+            )}
+          </CardContent>
+        </Card>
+
+        {/* ─── Fellow Impact Reports ─── */}
+        <Card>
+          <CardContent className="p-6">
+            <h2 className="text-base font-semibold text-gray-900 mb-1">Fellow Impact Reports</h2>
+            <p className="text-sm text-gray-500 mb-4">
+              Block mentors from editing submitted end-of-programme Fellow Impact Reports (Most Significant Change).
+            </p>
+
+            <div className="flex items-start gap-2 text-sm text-blue-700 bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+              <Info className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                Higher roles are always read-only on Fellow Impact Reports. Drafts remain editable
+                by their mentor until submitted.
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="space-y-3">
+                <div className="h-10 bg-gray-100 rounded animate-pulse" />
+              </div>
+            ) : (
+              <ToggleRow
+                label="Block edits by Mentors"
+                description="Prevents mentors from editing their submitted fellow impact reports"
+                checked={settings.blockImpactReportEdits}
+                disabled={saving}
+                onChange={handleImpactReportToggle}
               />
             )}
           </CardContent>
